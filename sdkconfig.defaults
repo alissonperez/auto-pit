@@ -1,0 +1,11 @@
+# ESP32-C3 SuperMini (Tenstar Robot) defaults.
+# Applied only when sdkconfig does not exist yet (fresh clone / after `idf.py fullclean` + deleting sdkconfig).
+
+CONFIG_IDF_TARGET="esp32c3"
+
+# The board ships with 2 MB of flash.
+CONFIG_ESPTOOLPY_FLASHSIZE_2MB=y
+
+# The board has no USB-UART bridge: the USB-C port is wired to the chip's
+# built-in USB Serial/JTAG controller, so use it as the primary console.
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
