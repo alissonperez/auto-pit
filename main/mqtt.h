@@ -13,5 +13,9 @@ esp_err_t mqtt_start(void);
 
 bool mqtt_is_connected(void);
 
-/* Publish one current reading to <prefix>/irms. Dropped if not connected. */
-void mqtt_publish_irms(double irms, double offset_v, int samples);
+/*
+ * Publish one current reading to <prefix>/irms. irms has the noise floor
+ * removed; irms_raw is the unfiltered value, kept for calibration.
+ * Dropped if not connected.
+ */
+void mqtt_publish_irms(double irms, double irms_raw, double offset_v, int samples);

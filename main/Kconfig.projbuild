@@ -14,4 +14,14 @@ menu "auto-pit"
             Topics: <prefix>/status (online/offline, retained) and
             <prefix>/irms (current readings).
 
+    config AUTO_PIT_IRMS_NOISE_FLOOR_MA
+        int "Current sensor noise floor (mA)"
+        default 35
+        range 0 1000
+        help
+            Irms the sensor reads with no load (look at irms_raw on MQTT
+            with the pump off). It is subtracted in quadrature from every
+            reading, and readings below it are reported as 0. Set 0 to
+            disable.
+
 endmenu

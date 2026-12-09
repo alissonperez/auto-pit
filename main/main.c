@@ -41,6 +41,12 @@ static const char *TAG = "auto-pit";
 #define ADS_LSB_VOLTS      (2.048 / 32768.0)
 
 #define SENSOR_AMPS_PER_VOLT  50.0  /* 50 A : 1 V current transformer */
+/*
+ * With no load the sensor + ADC noise alone reads as a small Irms. Noise and
+ * signal are uncorrelated, so they add in quadrature: subtract the noise floor
+ * that way and report 0 for anything below it.
+ */
+#define IRMS_NOISE_FLOOR_A    (CONFIG_AUTO_PIT_IRMS_NOISE_FLOOR_MA / 1000.0)
 #define WINDOW_MS             500   /* ~30 cycles at 60 Hz */
 #define REPORT_PERIOD_MS      500
 
@@ -102,7 +108,18 @@ static esp_err_t ads_read_volts(double *volts)
     return ESP_OK;
 }
 
-/* RMS of the AC component over WINDOW_MS; also returns the DC offset and sample count. */
+/* Raw Irms minus the noise floor (see IRMS_NOISE_FLOOR_A). */
+static double remove_noise_floor(double raw)
+{
+    const double floor_a = IRMS_NOISE_FLOOR_A;
+    const double clean = sqrt(fmax(0.0, raw * raw - floor_a * floor_a));
+    return clean < floor_a ? 0.0 : clean;
+}
+
+/*
+ * RMS of the AC component over WINDOW_MS, before noise-floor removal; also
+ * returns the DC offset and sample count.
+ */
 static esp_err_t read_irms(double *irms, double *offset, int *samples)
 {
     double sum = 0, sum_sq = 0;
@@ -135,12 +152,13 @@ void app_main(void)
     ESP_LOGI(TAG, "ADS1115 ready: AIN0-AIN1, +/-2.048 V, 860 SPS");
 
     while (true) {
-        double irms, offset;
+        double raw, offset;
         int n;
-        if (read_irms(&irms, &offset, &n) == ESP_OK) {
-            ESP_LOGI(TAG, "Irms = %.2f A  (offset %.1f mV, %d samples)",
-                     irms, offset * 1000.0, n);
-            mqtt_publish_irms(irms, offset, n);
+        if (read_irms(&raw, &offset, &n) == ESP_OK) {
+            const double irms = remove_noise_floor(raw);
+            ESP_LOGI(TAG, "Irms = %.2f A  (raw %.3f A, offset %.1f mV, %d samples)",
+                     irms, raw, offset * 1000.0, n);
+            mqtt_publish_irms(irms, raw, offset, n);
         }
         vTaskDelay(pdMS_TO_TICKS(REPORT_PERIOD_MS));
     }

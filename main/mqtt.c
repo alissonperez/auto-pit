@@ -73,14 +73,14 @@ bool mqtt_is_connected(void)
     return connected;
 }
 
-void mqtt_publish_irms(double irms, double offset_v, int samples)
+void mqtt_publish_irms(double irms, double irms_raw, double offset_v, int samples)
 {
     if (!connected) {
         return;
     }
-    char payload[96];
+    char payload[128];
     snprintf(payload, sizeof(payload),
-             "{\"irms\":%.3f,\"offset_mv\":%.1f,\"samples\":%d,\"uptime_ms\":%lld}",
-             irms, offset_v * 1000.0, samples, esp_timer_get_time() / 1000);
+             "{\"irms\":%.3f,\"irms_raw\":%.3f,\"offset_mv\":%.1f,\"samples\":%d,\"uptime_ms\":%lld}",
+             irms, irms_raw, offset_v * 1000.0, samples, esp_timer_get_time() / 1000);
     esp_mqtt_client_publish(client, TOPIC_IRMS, payload, 0, 0, 0);
 }

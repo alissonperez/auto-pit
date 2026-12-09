@@ -188,7 +188,7 @@ If flashing fails with "No serial data received" or the port keeps disappearing,
 The firmware publishes to an MQTT broker (default `mqtt://192.168.15.77:1883`; change it in `idf.py menuconfig` → auto-pit):
 
 - `auto-pit/status`: `online` / `offline`, retained (offline is the last will)
-- `auto-pit/irms`: one JSON reading per second, e.g. `{"irms":1.417,"offset_mv":-304.8,"samples":316,"uptime_ms":173595}`
+- `auto-pit/irms`: one JSON reading per second, e.g. `{"irms":1.417,"irms_raw":1.417,"offset_mv":-304.8,"samples":316,"uptime_ms":173595}`. `irms` has the no-load noise floor (`CONFIG_AUTO_PIT_IRMS_NOISE_FLOOR_MA`) removed; `irms_raw` is the unfiltered value, used to calibrate that floor
 
 A development broker (Mosquitto, plain MQTT, no auth, LAN only) runs in docker:
 
