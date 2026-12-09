@@ -1,0 +1,17 @@
+menu "auto-pit"
+
+    config AUTO_PIT_MQTT_BROKER_URI
+        string "MQTT broker URI"
+        default "mqtt://192.168.15.77:1883"
+        help
+            Broker the board publishes telemetry to. The default is the
+            development broker on the dev PC (tools/mqtt).
+
+    config AUTO_PIT_MQTT_TOPIC_PREFIX
+        string "MQTT topic prefix"
+        default "auto-pit"
+        help
+            Topics: <prefix>/status (online/offline, retained) and
+            <prefix>/irms (current readings).
+
+endmenu

@@ -5,3 +5,7 @@ managed_components/
 dependencies.lock
 .vscode/
 .cache/
+
+# Local Wi-Fi credentials (read at build time, never committed)
+dados-acesso-wifi.txt
+*~

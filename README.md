@@ -63,6 +63,15 @@ idf.py --version   # ESP-IDF v6.1
 
 ## 3. Build
 
+The build reads the Wi-Fi credentials from `dados-acesso-wifi.txt` at the project root. This file is git-ignored, so create it before the first build:
+
+```
+ID:<ssid>
+PASSWORD:<password>
+```
+
+The build generates `build/.../wifi_credentials.h` from it, so the credentials never enter the source tree. If you change the file, the next build reconfigures automatically.
+
 ```bash
 idf.py set-target esp32c3   # only needed once, or after deleting sdkconfig/build
 idf.py build
@@ -173,6 +182,27 @@ If flashing fails with "No serial data received" or the port keeps disappearing,
 2. Press and release **RESET**.
 3. Release **BOOT**.
 4. Run `idf.py -p /dev/ttyACM0 flash` again, then press **RESET** to start the app.
+
+## MQTT development broker
+
+The firmware publishes to an MQTT broker (default `mqtt://192.168.15.77:1883`; change it in `idf.py menuconfig` → auto-pit):
+
+- `auto-pit/status`: `online` / `offline`, retained (offline is the last will)
+- `auto-pit/irms`: one JSON reading per second, e.g. `{"irms":1.417,"offset_mv":-304.8,"samples":316,"uptime_ms":173595}`
+
+A development broker (Mosquitto, plain MQTT, no auth, LAN only) runs in docker:
+
+```bash
+cd tools/mqtt && docker compose up -d
+docker exec auto-pit-mqtt mosquitto_sub -t 'auto-pit/#' -v   # watch messages
+```
+
+On WSL2 in NAT mode the LAN can't reach the broker directly. Forward the port on Windows once, in an admin PowerShell (replace the IP with the PC's LAN IP):
+
+```powershell
+netsh interface portproxy add v4tov4 listenaddress=192.168.15.77 listenport=1883 connectaddress=127.0.0.1 connectport=1883
+New-NetFirewallRule -DisplayName "auto-pit MQTT" -Direction Inbound -Protocol TCP -LocalPort 1883 -RemoteAddress LocalSubnet,192.168.68.0/24 -Action Allow
+```
 
 ## Useful commands
 
